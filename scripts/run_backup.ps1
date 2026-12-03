@@ -119,6 +119,44 @@ if ($failedCommands.Count -eq 0) {
     }
 }
 
+if ($failedCommands.Count -eq 0) {
+    $s3Bucket = [Environment]::GetEnvironmentVariable(
+        "BACKUP_S3_BUCKET",
+        "User"
+    )
+
+    $s3Prefix = [Environment]::GetEnvironmentVariable(
+        "BACKUP_S3_PREFIX",
+        "User"
+    )
+
+    if ([string]::IsNullOrWhiteSpace($s3Bucket)) {
+        Write-BackupLog "S3 upload skipped: BACKUP_S3_BUCKET is not set"
+    }
+    else {
+        if ([string]::IsNullOrWhiteSpace($s3Prefix)) {
+            $s3Prefix = "databasebackupcli"
+        }
+
+        $s3ScriptPath = Join-Path $PSScriptRoot "upload_backups_s3.ps1"
+
+        try {
+            & $s3ScriptPath `
+                -BackupRoot "D:\DatabaseBackups" `
+                -Bucket $s3Bucket `
+                -Prefix $s3Prefix `
+                -LogPath $logPath
+        }
+        catch {
+            Write-BackupLog "S3 upload failed: $($_.Exception.Message)"
+            $failedCommands += "s3-upload"
+        }
+    }
+}
+else {
+    Write-BackupLog "S3 upload skipped because a backup step failed"
+}
+
 $backupExitCode = if ($failedCommands.Count -eq 0) { 0 } else { 1 }
 
 if ($backupExitCode -eq 0) {
@@ -137,30 +175,11 @@ else {
     Write-BackupLog "Backup run failed: $failedList"
 }
 
-$slackWebhookUrl = [Environment]::GetEnvironmentVariable(
-    "SLACK_WEBHOOK_URL",
-    "User"
-)
+$slackScriptPath = Join-Path $PSScriptRoot "slack_notify.ps1"
 
-if ([string]::IsNullOrWhiteSpace($slackWebhookUrl)) {
-    Write-BackupLog "Slack notification skipped: SLACK_WEBHOOK_URL is not set"
-}
-else {
-    $payload = @{ text = $notificationText } | ConvertTo-Json -Compress
-
-    try {
-        Invoke-RestMethod `
-            -Uri $slackWebhookUrl `
-            -Method Post `
-            -ContentType "application/json; charset=utf-8" `
-            -Body $payload | Out-Null
-
-        Write-BackupLog "Slack notification sent"
-    }
-    catch {
-        Write-BackupLog "Slack notification failed: $($_.Exception.Message)"
-    }
-}
+& $slackScriptPath `
+    -Message $notificationText `
+    -LogPath $logPath
 
 Write-BackupLog "Backup run finished with exit code $backupExitCode"
 

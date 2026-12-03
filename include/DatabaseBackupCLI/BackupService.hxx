@@ -5,9 +5,7 @@
 
 #include <odb/pgsql/database.hxx>
 
-int create_backup(
-    odb::pgsql::database& db,
-    long long job_id);
+int create_backup(odb::pgsql::database& db, long long job_id);
 
 int create_all_backups(odb::pgsql::database& db);
 
@@ -17,8 +15,36 @@ int restore_backup(
     const std::string& target_database
 );
 
-bool valid_backup_filename(const std::string& file_name);
-bool valid_database_name(const std::string& name);
+int create_postgresql_backup(
+    const std::string& database_name,
+    const std::string& container_path
+);
+
+int restore_postgresql_backup(
+    const std::string& target_database,
+    const std::string& container_path
+);
+
+int create_mysql_backup(
+    const std::string& database_name,
+    const std::string& container_path
+);
+
+int restore_mysql_backup(
+    const std::string& database_name,
+    const std::string& container_path
+);
+
+int create_mongodb_backup(
+    const std::string& database_name,
+    const std::string& container_path
+);
+
+int restore_mongodb_backup(
+    const std::string& source_database,
+    const std::string& target_database,
+    const std::string& container_path
+);
 
 int create_postgres_cluster_backup(const std::string& mode);
 int combine_postgres_cluster_backup(const std::string& backup_id);

@@ -9,4 +9,4 @@ cxx.loptions += "-LD:/odb-build/odb-mingw/libpq-14.1.0+7/libpq"
 
 cxx.libs += -lodb-pgsql -lpq -lodb
 
-exe{DatabaseBackupCLI}: cxx{DatabaseBackupCLI DatabaseConnection BackupJobRepository BackupService BackupJob-odb} hxx{../../include/DatabaseBackupCLI/DatabaseConnection ../../include/DatabaseBackupCLI/BackupJobRepository ../../include/DatabaseBackupCLI/BackupService ../../include/DatabaseBackupCLI/BackupJob ../../include/DatabaseBackupCLI/BackupJob-odb} ixx{../../include/DatabaseBackupCLI/BackupJob-odb}
+exe{DatabaseBackupCLI}: cxx{DatabaseBackupCLI DatabaseConnection BackupJobRepository BackupService BackupPathUtils PostgreSQLBackupService MySQLBackupService MongoDBBackupService BackupJob-odb} hxx{../../include/DatabaseBackupCLI/DatabaseConnection ../../include/DatabaseBackupCLI/BackupJobRepository ../../include/DatabaseBackupCLI/BackupService ../../include/DatabaseBackupCLI/BackupPathUtils ../../include/DatabaseBackupCLI/BackupJob ../../include/DatabaseBackupCLI/BackupJob-odb} ixx{../../include/DatabaseBackupCLI/BackupJob-odb}

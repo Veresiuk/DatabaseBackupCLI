@@ -10,6 +10,7 @@
 #include "BackupJobRepository.hxx"
 #include "BackupService.hxx"
 #include "DatabaseConnection.hxx"
+#include "BackupPathUtils.hxx"
 
 namespace {
 
@@ -171,7 +172,7 @@ int main(int argc, char* argv[]) {
         return 1;
         }
 
-    if (!valid_backup_filename(argv[3])) {
+    if (!BackupPathUtils::valid_backup_filename(argv[3])) {
 
         std::cerr
             << "Invalid backup path. Provide a path relative to "
@@ -179,7 +180,7 @@ int main(int argc, char* argv[]) {
         return 1;
         }
 
-    if (!valid_database_name(argv[4])) {
+    if (!BackupPathUtils::valid_database_name(argv[4])) {
 
         std::cerr
             << "Invalid target database name. Use letters, digits, "
